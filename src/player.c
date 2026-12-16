@@ -1,6 +1,27 @@
 #include "player.h"
 
+#define PLAYER_FRAME_SIZE 64
+
+static Texture2D idleRunningTexture;
+static Texture2D jumpingTexture;
+static Texture2D normalAttackTexture;
+static bool playerTexturesLoaded = false;
+static bool facingRight = true;
+static float animationTimer = 0.0f;
+static float jumpTimer = 0.0f;
+static float attackTimer = 0.0f;
+static bool attackActive = false;
+
+static void loadPlayerTextures(void);
+static void drawPlayerSprite(Player *player);
+
 void defStPlayer(Player* player, int width, int height) {
+	loadPlayerTextures();
+	attackActive = false;
+	animationTimer = 0.0f;
+	jumpTimer = 0.0f;
+	facingRight = true;
+
 	player->position.x = width * 0.10;
 	player->position.y = height * 0.8;
 	player->hitbox.x = player->position.x;
@@ -51,7 +72,7 @@ void movePlayer(Player *player, Rectangle chao[]) {
 void drawPlayer(Player *player) {
 	player->hitbox.x = player->position.x;
 	player->hitbox.y = player->position.y;
-	DrawRectangle(player->hitbox.x, player->hitbox.y, player->hitbox.width, player->hitbox.height, PINK);
+	drawPlayerSprite(player);
 }
 
 void killPlayer(Player *player) { 
@@ -67,4 +88,83 @@ void updatePlayer(Player *player, Rectangle chao[]) {
 	if (player->life <= 0) {
 	killPlayer(&player);
 	}
+}
+
+static void loadPlayerTextures(void) {
+	if (playerTexturesLoaded) return;
+
+	idleRunningTexture = LoadTexture("Sprites/ArcherHero/Final/Idle and running.png");
+	jumpingTexture = LoadTexture("Sprites/ArcherHero/Final/Jumping.png");
+	normalAttackTexture = LoadTexture("Sprites/ArcherHero/Final/Normal Attack.png");
+	playerTexturesLoaded = true;
+}
+
+static void drawPlayerSprite(Player *player) {
+	if (IsKeyDown(KEY_A)) facingRight = false;
+	if (IsKeyDown(KEY_D)) facingRight = true;
+
+	float frameTime = GetFrameTime();
+	Rectangle source = { 0 };
+	Texture2D *texture = &idleRunningTexture;
+	int frame = 0;
+
+	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+		attackActive = true;
+		attackTimer = 0.0f;
+	}
+
+	if (!player->tanochao) {
+		jumpTimer += frameTime;
+		frame = (int)(jumpTimer / 0.10f);
+		if (frame > 7) frame = 7;
+		texture = &jumpingTexture;
+		source = (Rectangle){ frame * PLAYER_FRAME_SIZE, 0, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
+	}
+	else if (attackActive) {
+		attackTimer += frameTime;
+		frame = (int)(attackTimer / 0.075f);
+		if (frame >= 11) {
+			attackActive = false;
+		}
+		else {
+			texture = &normalAttackTexture;
+			if (frame < 8) {
+				source = (Rectangle){ frame * PLAYER_FRAME_SIZE, 0, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
+			}
+			else {
+				source = (Rectangle){ (frame - 8) * PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
+			}
+		}
+	}
+
+	if (player->tanochao && !attackActive) {
+		jumpTimer = 0.0f;
+		animationTimer += frameTime;
+
+		if (IsKeyDown(KEY_A) || IsKeyDown(KEY_D)) {
+			frame = (int)(animationTimer / 0.10f) % 8;
+			source = (Rectangle){ frame * PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
+		}
+		else {
+			frame = (int)(animationTimer / 0.35f) % 2;
+			source = (Rectangle){ frame * PLAYER_FRAME_SIZE, 0, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
+		}
+	}
+
+	if (idleRunningTexture.id == 0 || jumpingTexture.id == 0 || normalAttackTexture.id == 0) {
+		DrawRectangle(player->hitbox.x, player->hitbox.y, player->hitbox.width, player->hitbox.height, PINK);
+		return;
+	}
+
+	if (!facingRight) {
+		source.width = -PLAYER_FRAME_SIZE;
+	}
+
+	Rectangle destination = {
+		player->position.x - (PLAYER_FRAME_SIZE - player->hitbox.width) / 2.0f,
+		player->position.y + player->hitbox.height - PLAYER_FRAME_SIZE + 12.0f,
+		PLAYER_FRAME_SIZE,
+		PLAYER_FRAME_SIZE
+	};
+	DrawTexturePro(*texture, source, destination, (Vector2){ 0, 0 }, 0.0f, WHITE);
 }
