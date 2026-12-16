@@ -1,12 +1,12 @@
 #include "player.h"
 
-void defStPlayer(Player *player, int width, int height) {
+void defStPlayer(Player* player, int width, int height) {
 	player->position.x = width * 0.10;
 	player->position.y = height * 0.8;
 	player->hitbox.x = player->position.x;
 	player->hitbox.y = player->position.y;
-	player->hitbox.width = width * 0.010;
-	player->hitbox.height = height * 0.015;
+	player->hitbox.width = width * 0.02;
+	player->hitbox.height = height * 0.05;
 	player->life = 10000;
 	player->damage = 100;
 	player->speed = 6.7;

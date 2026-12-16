@@ -33,17 +33,17 @@ bool dequeue(SpawnQueue *q, EnemiesType *type, float time){
 
 }
 
-void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType type){
+void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType type) {
 	switch (type) {
 	case ENEMY_SLIME:
 		enemy->position.x = x;
 		enemy->position.y = y;
 		enemy->hitbox.x = x;
 		enemy->hitbox.y = y;
-		enemy->hitbox.width = width * 0.035;
-		enemy->hitbox.height = height * 0.035;
-		enemy->speed = 2;
-		enemy->damage = 10;
+		enemy->hitbox.width = height * 0.025;
+		enemy->hitbox.height = height * 0.04;
+		enemy->speed = 2.5;
+		enemy->damage = 30;
 		enemy->type = type;
 		enemy->life = 10;
 		enemy->active = true;
@@ -55,25 +55,25 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->position.y = y;
 		enemy->hitbox.x = enemy->position.x;
 		enemy->hitbox.y = enemy->position.y;
-		enemy->hitbox.width = width * 0.035;
-		enemy->hitbox.height = height * 0.035;
-		enemy->speed = 2;
-		enemy->damage = 15;
+		enemy->hitbox.width = height * 0.025;
+		enemy->hitbox.height = height * 0.04;
+		enemy->speed = 2.5;
+		enemy->damage = 45;
 		enemy->type = type;
 		enemy->life = 40;
 		enemy->active = true;
 		enemy->enemyShootCd = 2.0f;
 		break;
-		
+
 	case ENEMY_GHOST:
 		enemy->position.x = x;
 		enemy->position.y = y;
 		enemy->hitbox.x = enemy->position.x;
 		enemy->hitbox.y = enemy->position.y;
-		enemy->hitbox.width = width * 0.035;
-		enemy->hitbox.height = height * 0.035;
-		enemy->speed = 2;
-		enemy->damage = 10;
+		enemy->hitbox.width = height * 0.025;
+		enemy->hitbox.height = height * 0.04;
+		enemy->speed = 2.5;
+		enemy->damage = 30;
 		enemy->life = 40;
 		enemy->type = type;
 		enemy->active = true;
@@ -82,7 +82,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 	}
 }
 
-void spawnEnemy(Enemy enemy[], EnemiesType type, int MAX_ENEMY, Player *player, int width, int height) {
+void spawnEnemy(Enemy enemy[], EnemiesType type, int MAX_ENEMY, Player* player, int width, int height) {
 	for (int i = 0; i < MAX_ENEMY; i++) {
 		if (enemy[i].active) continue;
 
@@ -90,41 +90,47 @@ void spawnEnemy(Enemy enemy[], EnemiesType type, int MAX_ENEMY, Player *player, 
 
 		switch (type) {
 		case ENEMY_SLIME:
-			x = player->position.x + width * 0.12;
-			y = player->position.y + height * 0.15;
+			x = player->position.x + width;
+			y = player->position.y;
 			defEnemySt(&enemy[i], x, y, width, height, type);
 			break;
 
 		case ENEMY_SKELETON:
-			x = player->position.x + width * 0.30;
-			y = player->position.y + height * 0.15;
+			x = player->position.x + width;
+			y = player->position.y;
 			defEnemySt(&enemy[i], x, y, width, height, type);
 			break;
 
 		case ENEMY_GHOST:
-			x = player->position.x + width * 0.45;
-			y = player->position.y + height * 0.15;
+			x = player->position.x + width;
+			y = player->position.y;
 			defEnemySt(&enemy[i], x, y, width, height, type);
 			break;
 		}
 
-		break; 
+		break;
 	}
 }
 
 void drawEnemy(Enemy enemy[], int MAX_ENEMY) {
 	for (int i = 0; i < MAX_ENEMY; i++) {
 		if (!enemy[i].active) continue;
+
 		switch (enemy[i].type) {
 		case ENEMY_SLIME:
 			//DrawTextureEx(enemyTexture[ENEMY_SLIME], enemy[i].position, 0, 0.05f, WHITE);
-			DrawRectangle(enemy[i].hitbox.x, enemy[i].hitbox.y, enemy[i].hitbox.width, enemy[i].hitbox.height, ORANGE);
-			break; 
-		case ENEMY_SKELETON:
-			DrawRectangle(enemy[i].hitbox.x, enemy[i].hitbox.y, enemy[i].hitbox.width, enemy[i].hitbox.height, RED);
+			DrawRectangle(enemy[i].hitbox.x, enemy[i].hitbox.y,
+				enemy[i].hitbox.width, enemy[i].hitbox.height, ORANGE);
 			break;
+
+		case ENEMY_SKELETON:
+			DrawRectangle(enemy[i].hitbox.x, enemy[i].hitbox.y,
+				enemy[i].hitbox.width, enemy[i].hitbox.height, RED);
+			break;
+
 		case ENEMY_GHOST:
-			DrawRectangle(enemy[i].hitbox.x, enemy[i].hitbox.y, enemy[i].hitbox.width, enemy[i].hitbox.height, GREEN);
+			DrawRectangle(enemy[i].hitbox.x, enemy[i].hitbox.y,
+				enemy[i].hitbox.width, enemy[i].hitbox.height, GREEN);
 		}
 	}
 }
