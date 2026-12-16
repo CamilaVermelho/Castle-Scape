@@ -68,7 +68,7 @@ void defStBullet(Bullet *bullet, Vector2 initialPosition, Vector2 direction, bul
 		break;
 
 	}
-}	
+}
 
 void spawnBullet(Bullet bullets[], int mAX_BULLETS, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player, PilhaIndices *pilha) {
 	int indice;
@@ -96,14 +96,14 @@ void drawBullet(Bullet bullet[], int mAX_BULLETS) {
 		if (bullet[i].type == BULLET_SLIME) {
 			DrawCircleV(bullet[i].position, bullet[i].radius, RED);
 		}
-	}  
+	}
 }
 
 void updateBullet(Bullet bullet[], int mAX_BULLETS, PilhaIndices *pilha) {
 	for (int i = 0; i < mAX_BULLETS; i++) {
 		if (!bullet[i].active) continue;
 
-		bullet[i].position.x += bullet[i].direction.x * bullet[i].speed; 
+		bullet[i].position.x += bullet[i].direction.x * bullet[i].speed;
 		bullet[i].position.y += bullet[i].direction.y * bullet[i].speed;
 
 		bullet[i].lifeTime -= 1;
@@ -116,7 +116,7 @@ void updateBullet(Bullet bullet[], int mAX_BULLETS, PilhaIndices *pilha) {
 	}
 }
 
-void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENEMY, Player *player, PilhaIndices *pilha) {
+void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENEMY, Player *player, PilhaIndices *pilha, Rectangle chao) {
 	for (int i = 0; i < mAX_BULLET; i++) {
 		if (!bullet[i].active) continue;
 
@@ -130,6 +130,10 @@ void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENE
 					enemy[j].life -= bullet[i].damage;
 					break;
 				}
+				if (CheckCollisionCircleRec(bullet[i].position, bullet[i].radius, chao)) {
+					bullet[i].active = false;
+					empilhar(pilha, i);
+				}
 			}
 		}
 		else {
@@ -137,6 +141,10 @@ void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENE
 				bullet[i].active = false;
 				empilhar(pilha, i);
 				player->life -= bullet[i].damage;
+			}
+			if (CheckCollisionCircleRec(bullet[i].position, bullet[i].radius, chao)) {
+				bullet[i].active = false;
+				empilhar(pilha, i);
 			}
 		}
 	}

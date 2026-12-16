@@ -40,11 +40,11 @@ int main()
     SetTargetFPS(60);
 
     InitWindow(WIDTH, HEIGHT, "Hello Raylib");
-	initPool(bullets, MAX_BULLETS, &pilhaBullets);
+    initPool(bullets, MAX_BULLETS, &pilhaBullets);
 
     SearchAndSetResourceDir("resources");
 
-    
+
     InitAudioDevice();
     Music basicTheme = LoadMusicStream("Sounds/theme.wav");
     basicTheme.looping = true;
@@ -64,6 +64,8 @@ int main()
     Rectangle quitGame = { WIDTH / 2.0f - 100, 360, 200, 50 };
     Rectangle resetGame = { WIDTH / 2.0f - 100, 360, 200, 50 };
 
+    int cooldown = 0;
+
     Camera2D camera = { 0 };
 
     camera.target = player.position;
@@ -72,7 +74,7 @@ int main()
 
     while (!WindowShouldClose())
     {
-        
+
         UpdateMusicStream(basicTheme);
 
         switch (estadoAtual)
@@ -102,12 +104,12 @@ int main()
             updateEnemy(enemy, MAX_ENEMY, &player, bullets, &chao, &pilhaBullets);
             checkColl(enemy, MAX_ENEMY, &player);
             updateBullet(bullets, MAX_BULLETS, &pilhaBullets);
-            checkBulletColl(bullets, MAX_BULLETS, enemy, MAX_ENEMY, &player, &pilhaBullets);
+            checkBulletColl(bullets, MAX_BULLETS, enemy, MAX_ENEMY, &player, &pilhaBullets, chao);
 
 
             dequeueEnemyOrders(&queue, enemy, MAX_ENEMY, &player, frameTime, WIDTH, HEIGHT);
 
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && cooldown >= 45) {
                 Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), camera);
 
                 Vector2 playerCenter = {
@@ -116,9 +118,10 @@ int main()
                 };
 
                 Vector2 directionP = Vector2Normalize(Vector2Subtract(mouseWorld, playerCenter));
-
+                cooldown = 0;
                 spawnBullet(bullets, MAX_BULLETS, playerCenter, directionP, BULLET_PLAYER, &player, &pilhaBullets);
             }
+            else cooldown += 1;
             if (IsKeyPressed(KEY_F1))
                 estadoAtual = PAUSED;
 
@@ -303,51 +306,6 @@ int main()
 
 void enqueueEnemyOrders(SpawnQueue *queue)
 {
-    
-    enqueue(queue, ENEMY_SLIME, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
-    enqueue(queue, ENEMY_GHOST, 1.0f);
-    enqueue(queue, ENEMY_SLIME, 0.7f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-
-    
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-
-    
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.7f);
-
-    
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
-
-    
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-
-   
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-
-    
-    enqueue(queue, ENEMY_GHOST, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
 
     enqueue(queue, ENEMY_SLIME, 0.8f);
     enqueue(queue, ENEMY_SKELETON, 0.9f);
@@ -393,6 +351,30 @@ void enqueueEnemyOrders(SpawnQueue *queue)
     enqueue(queue, ENEMY_SLIME, 0.6f);
     enqueue(queue, ENEMY_GHOST, 0.9f);
     enqueue(queue, ENEMY_SKELETON, 0.7f);
+
+    enqueue(queue, ENEMY_SLIME, 0.8f);
+    enqueue(queue, ENEMY_SKELETON, 0.9f);
+    enqueue(queue, ENEMY_GHOST, 1.0f);
+    enqueue(queue, ENEMY_SLIME, 0.7f);
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+
+
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_GHOST, 0.8f);
+    enqueue(queue, ENEMY_SKELETON, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+
+
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_GHOST, 0.9f);
+    enqueue(queue, ENEMY_SLIME, 0.7f);
+
+
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_GHOST, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SKELETON, 0.9f);
 }
 
 void dequeueEnemyOrders(SpawnQueue *queue, Enemy enemy[], int maxEnemy, Player *player, float frameTime, int width, int height)

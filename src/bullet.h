@@ -31,13 +31,11 @@ typedef struct PilhaIndices {
 
 void criarPilha(PilhaIndices *pilha);
 bool empilhar(PilhaIndices *pilha, int indice);
-bool desempilhar(PilhaIndices* pilha, int *indice);
+bool desempilhar(PilhaIndices *pilha, int *indice);
 void initPool(Bullet bullets[], int maxBullets, PilhaIndices *pilha);
 
 void defStBullet(Bullet *bullet, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player);
-void spawnBullet(Bullet bullets[], int mAX_BULLETS, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player, PilhaIndices *pilha);
+void spawnBullet(Bullet bullets[], int mAX_BULLETS, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player, PilhaIndices* pilha);
 void drawBullet(Bullet bullet[], int mAX_BULLETS);
 void updateBullet(Bullet bullet[], int mAX_BULLETS, PilhaIndices *pilha);
-void checkBulletColl(Bullet bullet[], int MAX_BULLET, Enemy enemy[], int MAX_ENEMY, Player *player, PilhaIndices *pilha);
-
-
+void checkBulletColl(Bullet bullet[], int MAX_BULLET, Enemy enemy[], int MAX_ENEMY, Player *player, PilhaIndices *pilha, Rectangle chao);
