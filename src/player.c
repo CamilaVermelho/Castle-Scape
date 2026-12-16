@@ -7,7 +7,7 @@ void defStPlayer(Player *player, int width, int height) {
 	player->hitbox.y = player->position.y;
 	player->hitbox.width = width * 0.010;
 	player->hitbox.height = height * 0.015;
-	player->life = 100;
+	player->life = 10000;
 	player->damage = 100;
 	player->speed = 6.7;
 
@@ -29,10 +29,10 @@ void movePlayer(Player *player, Rectangle chao[]) {
 	if (!player->tanochao) {
 		player->vspeed += 0.5f; 
 		player->position.y += player->vspeed;
-
-		player->hitbox.x = player->position.x;
-		player->hitbox.y = player->position.y;
 	}
+	player->hitbox.x = player->position.x;
+	player->hitbox.y = player->position.y;
+
 	if (CheckCollisionRecs(player->hitbox, chao[0])) {
 		if (player->vspeed >= 0) {
 			player->position.y = chao[0].y - player->hitbox.height;

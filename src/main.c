@@ -1,9 +1,19 @@
-#include "raylib.h"
+﻿#include "raylib.h"
 #include "raymath.h"
 #include "resource_dir.h"
 #include "player.h"
 #include "enemy.h"
 #include "bullet.h"
+#include "map.h"
+
+#define WIDTH 1280
+#define HEIGHT 720
+#define MAX_ENEMY 200
+#ifndef MAX_BULLETS
+#define MAX_BULLETS 1200
+#endif
+#define MAX_QUEUE 100
+#define MAX_TEXTURE 10
 
 typedef enum {
     PLAYING,
@@ -11,22 +21,17 @@ typedef enum {
     GAME_OVER
 } gameState;
 
-#define WIDTH 1280
-#define HEIGHT 720
-#define MAX_ENEMY 200
-#define MAX_BULLETS 1200
-#define MAX_QUEUE 100
-#define MAX_TEXTURE 10
-
 SpawnQueue queue;
 Player player;
 Texture2D enemyTexture[MAX_TEXTURE];
 Enemy enemy[MAX_ENEMY];
 Bullet bullets[MAX_BULLETS];
-
+PilhaIndices pilhaBullets;
 gameState estadoAtual = PLAYING;
+Rectangle chao = { 0, 528, 16000, HEIGHT - 528 };
 
-Rectangle chao = { 0, 600, 1280, 120 };
+void enqueueEnemyOrders(SpawnQueue *queue);
+void dequeueEnemyOrders(SpawnQueue *queue, Enemy enemy[], int maxEnemy, Player *player, float frameTime, int width, int height);
 
 int main()
 {
@@ -34,27 +39,41 @@ int main()
     SetTargetFPS(60);
 
     InitWindow(WIDTH, HEIGHT, "Hello Raylib");
+	initPool(bullets, MAX_BULLETS, &pilhaBullets);
 
     SearchAndSetResourceDir("resources");
+
+    
+    InitAudioDevice();
+    Music basicTheme = LoadMusicStream("Sounds/theme.wav");
+    basicTheme.looping = true;
+    SetMusicVolume(basicTheme, 0.6f);
+    PlayMusicStream(basicTheme);
+
+    Map mapa = { 0 };
+    loadMap(&mapa, "Mapa/dungeon_1.tmj", "Mapa/Tilesetv3.png", 17);
 
     defStPlayer(&player, WIDTH, HEIGHT);
     //loadEnemy(enemyTexture);
 
 
     inicializar(&queue);
-
-    enqueue(&queue, ENEMY_SLIME, 1.0f);
-    enqueue(&queue, ENEMY_SKELETON, 3.0f);
-    enqueue(&queue, ENEMY_GHOST, 5.0f);
-    enqueue(&queue, ENEMY_SLIME, 1.0f);
-    enqueue(&queue, ENEMY_SKELETON, 4.0f);
+    enqueueEnemyOrders(&queue);
 
     Rectangle continuePlaying = { WIDTH / 2.0f - 100, 280, 200, 50 };
     Rectangle quitGame = { WIDTH / 2.0f - 100, 360, 200, 50 };
     Rectangle resetGame = { WIDTH / 2.0f - 100, 360, 200, 50 };
 
+    Camera2D camera = { 0 };
+
+    camera.target = player.position;
+    camera.offset = (Vector2){ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
+    camera.zoom = 1.1f;
+
     while (!WindowShouldClose())
     {
+        
+        UpdateMusicStream(basicTheme);
 
         switch (estadoAtual)
         {
@@ -63,28 +82,36 @@ int main()
             float frameTime = GetFrameTime();
 
             movePlayer(&player, &chao);
+
+            float halfViewWidth = camera.offset.x / camera.zoom;
+            float mapWidth = (float)mapa.width * mapa.tileWidth;
+            camera.target.x = player.position.x;
+            if (camera.target.x < halfViewWidth) camera.target.x = halfViewWidth;
+            if (camera.target.x > mapWidth - halfViewWidth)
+                camera.target.x = mapWidth - halfViewWidth;
+            camera.target.y = HEIGHT / 2.0f;
+
             moveEnemy(enemy, MAX_ENEMY, &player, &chao);
-            updateEnemy(enemy, MAX_ENEMY, &player, bullets, &chao);
-            updateBullet(bullets, MAX_BULLETS);
-            checkBulletColl(bullets, MAX_BULLETS, enemy, MAX_ENEMY, &player);
+            updateEnemy(enemy, MAX_ENEMY, &player, bullets, &chao, &pilhaBullets);
+            checkColl(enemy, MAX_ENEMY, &player);
+            updateBullet(bullets, MAX_BULLETS, &pilhaBullets);
+            checkBulletColl(bullets, MAX_BULLETS, enemy, MAX_ENEMY, &player, &pilhaBullets);
 
-  
-            EnemiesType type;
 
-            if (dequeue(&queue, &type, frameTime)) {
-                spawnEnemy(enemy, type, MAX_ENEMY, &player, WIDTH, HEIGHT);
-            }
+            dequeueEnemyOrders(&queue, enemy, MAX_ENEMY, &player, frameTime, WIDTH, HEIGHT);
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), camera);
 
-                Vector2 directionP = Vector2Normalize(
-                    Vector2Subtract(GetMousePosition(), player.position)
-                );
+                Vector2 playerCenter = {
+                    player.position.x + player.hitbox.width / 2.0f,
+                    player.position.y + player.hitbox.height / 2.0f
+                };
 
-                spawnBullet(bullets, MAX_BULLETS, player.position,
-                    directionP, BULLET_PLAYER, &player);
+                Vector2 directionP = Vector2Normalize(Vector2Subtract(mouseWorld, playerCenter));
+
+                spawnBullet(bullets, MAX_BULLETS, playerCenter, directionP, BULLET_PLAYER, &player, &pilhaBullets);
             }
-
             if (IsKeyPressed(KEY_F1))
                 estadoAtual = PAUSED;
 
@@ -121,21 +148,16 @@ int main()
 
                     defStPlayer(&player, WIDTH, HEIGHT);
 
+                    camera.target = player.position;
+
                     for (int i = 0; i < MAX_ENEMY; i++) {
                         enemy[i].active = false;
                     }
 
-                    for (int i = 0; i < MAX_BULLETS; i++) {
-                        bullets[i].active = false;
-                    }
+                    initPool(bullets, MAX_BULLETS, &pilhaBullets);
 
                     inicializar(&queue);
-
-                    enqueue(&queue, ENEMY_SLIME, 1.0f);
-                    enqueue(&queue, ENEMY_SKELETON, 3.0f);
-                    enqueue(&queue, ENEMY_GHOST, 5.0f);
-                    enqueue(&queue, ENEMY_SLIME, 1.0f);
-                    enqueue(&queue, ENEMY_SKELETON, 4.0f);
+                    enqueueEnemyOrders(&queue);
 
                     estadoAtual = PLAYING;
                 }
@@ -147,7 +169,16 @@ int main()
 
 
         BeginDrawing();
+
         ClearBackground(BLACK);
+
+
+        BeginMode2D(camera);
+
+        if (estadoAtual == PLAYING || estadoAtual == PAUSED)
+            DrawRectangleRec(chao, PINK);
+
+        drawMap(&mapa, camera, (Vector2) { 0, 0 });
 
         switch (estadoAtual)
         {
@@ -155,7 +186,6 @@ int main()
         {
             drawPlayer(&player);
             drawEnemy(enemy, MAX_ENEMY);
-            DrawRectangleRec(chao, PINK);
             drawBullet(bullets, MAX_BULLETS);
 
             break;
@@ -165,39 +195,48 @@ int main()
         {
             drawPlayer(&player);
             drawEnemy(enemy, MAX_ENEMY);
-            DrawRectangleRec(chao, PINK);
             drawBullet(bullets, MAX_BULLETS);
 
+            break;
+        }
+
+        case GAME_OVER:
+        {
+            break;
+        }
+        }
+
+        EndMode2D();
+
+        switch (estadoAtual)
+        {
+        case PLAYING:
+        {
+            break;
+        }
+
+        case PAUSED:
+        {
             DrawRectangle(0, 0, WIDTH, HEIGHT, Fade(BLACK, 0.7f));
 
-            DrawText("GAME PAUSED",
-                WIDTH / 2 - MeasureText("GAME PAUSED", 40) / 2,
-                180, 40, WHITE);
+            DrawText("GAME PAUSED", WIDTH / 2 - MeasureText("GAME PAUSED", 40) / 2, 180, 40, WHITE);
 
             if (CheckCollisionPointRec(GetMousePosition(), continuePlaying)) {
                 DrawRectangleRec(continuePlaying, LIGHTGRAY);
-                DrawText("CONTINUE",
-                    WIDTH / 2 - MeasureText("CONTINUE", 20) / 2,
-                    continuePlaying.y + 15, 20, BLACK);
+                DrawText("CONTINUE", WIDTH / 2 - MeasureText("CONTINUE", 20) / 2, continuePlaying.y + 15, 20, BLACK);
             }
             else {
                 DrawRectangleRec(continuePlaying, DARKGRAY);
-                DrawText("CONTINUE",
-                    WIDTH / 2 - MeasureText("CONTINUE", 20) / 2,
-                    continuePlaying.y + 15, 20, WHITE);
+                DrawText("CONTINUE", WIDTH / 2 - MeasureText("CONTINUE", 20) / 2, continuePlaying.y + 15, 20, WHITE);
             }
 
             if (CheckCollisionPointRec(GetMousePosition(), quitGame)) {
                 DrawRectangleRec(quitGame, LIGHTGRAY);
-                DrawText("QUIT GAME",
-                    WIDTH / 2 - MeasureText("QUIT GAME", 20) / 2,
-                    quitGame.y + 15, 20, BLACK);
+                DrawText("QUIT GAME", WIDTH / 2 - MeasureText("QUIT GAME", 20) / 2, quitGame.y + 15, 20, BLACK);
             }
             else {
                 DrawRectangleRec(quitGame, DARKGRAY);
-                DrawText("QUIT GAME",
-                    WIDTH / 2 - MeasureText("QUIT GAME", 20) / 2,
-                    quitGame.y + 15, 20, WHITE);
+                DrawText("QUIT GAME", WIDTH / 2 - MeasureText("QUIT GAME", 20) / 2, quitGame.y + 15, 20, WHITE);
             }
 
             break;
@@ -207,19 +246,15 @@ int main()
         {
             DrawRectangle(0, 0, WIDTH, HEIGHT, Fade(MAROON, 0.8f));
 
-            DrawText("GAME OVER",
-                WIDTH / 2 - MeasureText("GAME OVER", 50) / 2,
-                200, 50, WHITE);
+            DrawText("GAME OVER", WIDTH / 2 - MeasureText("GAME OVER", 50) / 2, 200, 50, WHITE);
 
             if (CheckCollisionPointRec(GetMousePosition(), resetGame)) {
                 DrawRectangleRec(resetGame, LIGHTGRAY);
-                DrawText("RESTART", WIDTH / 2 - MeasureText("RESTART", 20) / 2,
-                    resetGame.y + 15, 20, BLACK);
+                DrawText("RESTART", WIDTH / 2 - MeasureText("RESTART", 20) / 2, resetGame.y + 15, 20, BLACK);
             }
             else {
                 DrawRectangleRec(resetGame, DARKGRAY);
-                DrawText("RESTART", WIDTH / 2 - MeasureText("RESTART", 20) / 2,
-                    resetGame.y + 15, 20, WHITE);
+                DrawText("RESTART", WIDTH / 2 - MeasureText("RESTART", 20) / 2, resetGame.y + 15, 20, WHITE);
             }
 
             break;
@@ -230,7 +265,68 @@ int main()
     }
 
     //unloadEnemy(enemyTexture, MAX_TEXTURE);
+    unloadMap(&mapa);
+
+    UnloadMusicStream(basicTheme);
+    CloseAudioDevice();
 
     CloseWindow();
     return 0;
+}
+
+void enqueueEnemyOrders(SpawnQueue *queue)
+{
+    
+    enqueue(queue, ENEMY_SLIME, 0.8f);
+    enqueue(queue, ENEMY_SKELETON, 0.9f);
+    enqueue(queue, ENEMY_GHOST, 1.0f);
+    enqueue(queue, ENEMY_SLIME, 0.7f);
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+
+    
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_GHOST, 0.8f);
+    enqueue(queue, ENEMY_SKELETON, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+
+    
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_GHOST, 0.9f);
+    enqueue(queue, ENEMY_SLIME, 0.7f);
+
+    
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_GHOST, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SKELETON, 0.9f);
+
+    
+    enqueue(queue, ENEMY_GHOST, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_GHOST, 0.9f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+
+   
+    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_GHOST, 0.7f);
+    enqueue(queue, ENEMY_SKELETON, 0.9f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+
+    
+    enqueue(queue, ENEMY_GHOST, 0.8f);
+    enqueue(queue, ENEMY_SKELETON, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_GHOST, 0.9f);
+    enqueue(queue, ENEMY_SKELETON, 0.7f);
+}
+
+void dequeueEnemyOrders(SpawnQueue *queue, Enemy enemy[], int maxEnemy, Player *player, float frameTime, int width, int height)
+{
+    EnemiesType type;
+    while (dequeue(queue, &type, frameTime)) {
+        spawnEnemy(enemy, type, maxEnemy, player, width, height);
+    }
 }

@@ -309,6 +309,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\bullet.c" />
+    <ClCompile Include="src\cJSON.c" />
     <ClCompile Include="src\enemy.c" />
     <ClCompile Include="src\main.c" />
     <ClCompile Include="src\map.c" />

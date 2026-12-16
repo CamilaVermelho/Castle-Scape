@@ -43,6 +43,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->hitbox.width = width * 0.035;
 		enemy->hitbox.height = height * 0.035;
 		enemy->speed = 2;
+		enemy->damage = 10;
 		enemy->type = type;
 		enemy->life = 10;
 		enemy->active = true;
@@ -57,6 +58,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->hitbox.width = width * 0.035;
 		enemy->hitbox.height = height * 0.035;
 		enemy->speed = 2;
+		enemy->damage = 15;
 		enemy->type = type;
 		enemy->life = 40;
 		enemy->active = true;
@@ -71,6 +73,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->hitbox.width = width * 0.035;
 		enemy->hitbox.height = height * 0.035;
 		enemy->speed = 2;
+		enemy->damage = 10;
 		enemy->life = 40;
 		enemy->type = type;
 		enemy->active = true;
@@ -135,7 +138,7 @@ void drawEnemy(Enemy enemy[], int MAX_ENEMY) {
 	enemyTexture[ENEMY_GHOST] = LoadTexture();
 }*/
 
-void moveEnemy(Enemy enemy[], int MAX_ENEMY, Player* player, Rectangle chao[]) {
+void moveEnemy(Enemy enemy[], int MAX_ENEMY, Player *player, Rectangle chao[]) {
 	Vector2 dist;
 	for (int i = 0; i < MAX_ENEMY; i++) {
 		if (!enemy[i].active) continue;
@@ -170,10 +173,9 @@ void moveEnemy(Enemy enemy[], int MAX_ENEMY, Player* player, Rectangle chao[]) {
 void checkColl(Enemy enemy[], int MAX_ENEMY, Player *player) {
 	bool active = false;
 	if (player->damageCd > 0) {
-		player->damageCd -= 1;
+		player->damageCd -= GetFrameTime();
 	}
 	else {
-		player->damage = 0;
 		active = true;
 	}
 	if (!active) return;
@@ -186,12 +188,13 @@ void checkColl(Enemy enemy[], int MAX_ENEMY, Player *player) {
 
 			player->life -= enemy[i].damage;
 			player->damageCd = player->damageCdMax;
+			break;
 		}
 	}
 }
 
 
-void updateEnemy(Enemy enemy[], int MAX_ENEMY, Player *player, Bullet bullets[], Rectangle chao[]) {
+void updateEnemy(Enemy enemy[], int MAX_ENEMY, Player *player, Bullet bullets[], Rectangle chao[], PilhaIndices *pilha) {
 	
 	moveEnemy(enemy, MAX_ENEMY, player, chao);
 
@@ -205,7 +208,7 @@ void updateEnemy(Enemy enemy[], int MAX_ENEMY, Player *player, Bullet bullets[],
 
 		if (enemy[i].type == ENEMY_GHOST) continue;
 
-		enemy[i].enemyShootCd -= GetFrameTime(); //usar uma constante aqui realmenta da um problema cabeludo
+		enemy[i].enemyShootCd -= GetFrameTime(); 
 
 		if (enemy[i].enemyShootCd <= 0) {
 			Vector2 enemyCenter = {
@@ -235,7 +238,7 @@ void updateEnemy(Enemy enemy[], int MAX_ENEMY, Player *player, Bullet bullets[],
 				defType = BULLET_SLIME;
 			}
 
-			spawnBullet(bullets, MAX_BULLETS, enemyCenter, direction, defType, player);
+			spawnBullet(bullets, MAX_BULLETS, enemyCenter, direction, defType, player, pilha);
 
 			switch (enemy[i].type) {
 			case ENEMY_SKELETON:

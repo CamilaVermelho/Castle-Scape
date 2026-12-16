@@ -4,7 +4,37 @@
 #include "enemy.h"
 #include "player.h"
 
-void defStBullet(Bullet* bullet, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player) {
+void criarPilha(PilhaIndices *pilha) {
+	if (pilha == NULL) return;
+	pilha->topo = -1;
+}
+
+bool empilhar(PilhaIndices *pilha, int indice) {
+	if (pilha == NULL || pilha->topo >= MAX_BULLETS - 1) return false;
+	if (indice < 0 || indice >= MAX_BULLETS) return false;
+
+	pilha->indices[++pilha->topo] = indice;
+	return true;
+}
+
+bool desempilhar(PilhaIndices *pilha, int *indice) {
+	if (pilha == NULL || indice == NULL || pilha->topo < 0) return false;
+
+	*indice = pilha->indices[pilha->topo--];
+	return true;
+}
+
+void initPool(Bullet bullets[], int maxBullets, PilhaIndices *pilha) {
+	if (bullets == NULL || pilha == NULL || maxBullets < 0 || maxBullets > MAX_BULLETS) return;
+
+	criarPilha(pilha);
+	for (int i = 0; i < maxBullets; i++) {
+		bullets[i].active = false;
+		empilhar(pilha, i);
+	}
+}
+
+void defStBullet(Bullet *bullet, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player) {
 	switch (type) {
 	case BULLET_PLAYER:
 		bullet->position = initialPosition;
@@ -40,16 +70,16 @@ void defStBullet(Bullet* bullet, Vector2 initialPosition, Vector2 direction, bul
 	}
 }	
 
-void spawnBullet(Bullet bullets[], int mAX_BULLETS, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player) {
-	for (int i = 0; i < mAX_BULLETS; i++) {
-		if (bullets[i].active) continue;
-
-
-		defStBullet(&bullets[i], initialPosition, direction, type, player);
-		bullets[i].active = true;
-		break;
-
+void spawnBullet(Bullet bullets[], int mAX_BULLETS, Vector2 initialPosition, Vector2 direction, bulletType type, Player *player, PilhaIndices *pilha) {
+	int indice;
+	if (bullets == NULL || pilha == NULL || !desempilhar(pilha, &indice)) return;
+	if (indice < 0 || indice >= mAX_BULLETS) {
+		empilhar(pilha, indice);
+		return;
 	}
+
+	defStBullet(&bullets[indice], initialPosition, direction, type, player);
+	bullets[indice].active = true;
 }
 
 void drawBullet(Bullet bullet[], int mAX_BULLETS) {
@@ -69,7 +99,7 @@ void drawBullet(Bullet bullet[], int mAX_BULLETS) {
 	}  
 }
 
-void updateBullet(Bullet bullet[], int mAX_BULLETS) {
+void updateBullet(Bullet bullet[], int mAX_BULLETS, PilhaIndices *pilha) {
 	for (int i = 0; i < mAX_BULLETS; i++) {
 		if (!bullet[i].active) continue;
 
@@ -80,12 +110,13 @@ void updateBullet(Bullet bullet[], int mAX_BULLETS) {
 
 		if (bullet[i].lifeTime <= 0) {
 			bullet[i].active = false;
+			empilhar(pilha, i);
 		}
 
 	}
 }
 
-void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENEMY, Player *player) {
+void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENEMY, Player *player, PilhaIndices *pilha) {
 	for (int i = 0; i < mAX_BULLET; i++) {
 		if (!bullet[i].active) continue;
 
@@ -95,6 +126,7 @@ void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENE
 
 				if (CheckCollisionCircleRec(bullet[i].position, bullet[i].radius, enemy[j].hitbox)) {
 					bullet[i].active = false;
+					empilhar(pilha, i);
 					enemy[j].life -= bullet[i].damage;
 					break;
 				}
@@ -103,6 +135,7 @@ void checkBulletColl(Bullet bullet[], int mAX_BULLET, Enemy enemy[], int MAX_ENE
 		else {
 			if (CheckCollisionCircleRec(bullet[i].position, bullet[i].radius, player->hitbox)) {
 				bullet[i].active = false;
+				empilhar(pilha, i);
 				player->life -= bullet[i].damage;
 			}
 		}

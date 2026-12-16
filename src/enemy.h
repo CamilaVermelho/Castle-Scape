@@ -4,6 +4,7 @@
 
 typedef struct Bullet Bullet;
 typedef struct Player Player;
+struct PilhaIndices;
 
 #define MAX_QUEUE 100
 
@@ -49,5 +50,5 @@ void drawEnemy(Enemy enemy[], int MAX_ENEMY);
 //void loadEnemy(Texture2D enemyTexture[]);
 void moveEnemy(Enemy enemy[], int MAX_ENEMY, Player* player, Rectangle chao[]);
 void checkColl(Enemy enemy[], int MAX_ENEMY, Player* player);
-void updateEnemy(Enemy enemy[], int MAX_ENEMY, Player* player, Bullet bullets[], Rectangle chao[]);
+void updateEnemy(Enemy enemy[], int MAX_ENEMY, Player* player, Bullet bullets[], Rectangle chao[], struct PilhaIndices *pilha);
 //void unloadEnemy(Texture2D enemyTexture[], int MAX_TEXTURE);
