@@ -16,7 +16,7 @@ static bool attackActive = false;
 static void loadPlayerTextures(void);
 static void drawPlayerSprite(Player *player);
 
-void defStPlayer(Player,*player, int width, int height) {
+void defStPlayer(Player *player, int width, int height) {
 	loadPlayerTextures();
 	attackActive = false;
 	animationTimer = 0.0f;
