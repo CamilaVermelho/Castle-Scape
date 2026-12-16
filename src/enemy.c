@@ -45,7 +45,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->speed = 2.5;
 		enemy->damage = 30;
 		enemy->type = type;
-		enemy->life = 10;
+		enemy->life = 100;
 		enemy->active = true;
 		enemy->enemyShootCd = 4.0f;
 		break;
@@ -60,7 +60,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->speed = 2.5;
 		enemy->damage = 45;
 		enemy->type = type;
-		enemy->life = 40;
+		enemy->life = 200;
 		enemy->active = true;
 		enemy->enemyShootCd = 2.0f;
 		break;
@@ -74,7 +74,7 @@ void defEnemySt(Enemy *enemy, int x, int y, int width, int height, EnemiesType t
 		enemy->hitbox.height = height * 0.04;
 		enemy->speed = 2.5;
 		enemy->damage = 30;
-		enemy->life = 40;
+		enemy->life = 300;
 		enemy->type = type;
 		enemy->active = true;
 		break;

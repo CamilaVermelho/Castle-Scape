@@ -16,7 +16,7 @@ static bool attackActive = false;
 static void loadPlayerTextures(void);
 static void drawPlayerSprite(Player *player);
 
-void defStPlayer(Player* player, int width, int height) {
+void defStPlayer(Player,*player, int width, int height) {
 	loadPlayerTextures();
 	attackActive = false;
 	animationTimer = 0.0f;
@@ -29,7 +29,7 @@ void defStPlayer(Player* player, int width, int height) {
 	player->hitbox.y = player->position.y;
 	player->hitbox.width = width * 0.02;
 	player->hitbox.height = height * 0.05;
-	player->life = 10;
+	player->life = 120;
 	player->damage = 100;
 	player->speed = 6.7;
 

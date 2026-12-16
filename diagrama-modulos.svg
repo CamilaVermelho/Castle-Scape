@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1040" viewBox="0 0 1500 1040" role="img" aria-labelledby="title desc">
   <title id="title">Arquitetura atual do jogo</title>
-  <desc id="desc">Diagrama dos módulos main, jogador, inimigos, projéteis, pilha de índices livres, fila de spawn, mapa e parser cJSON, com as principais relações entre eles.</desc>
+  <desc id="desc">Diagrama dos módulos main, jogador, inimigos, projéteis, pilha de índices livres, fila de spawn e mapa, com as principais relações entre eles.</desc>
   <defs>
     <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e8ebf0" stroke-width="1"/>
@@ -10,12 +10,12 @@
     </marker>
     <style>
       text { font-family: "Segoe UI", Arial, sans-serif; fill: #263244; }
-      .title { font-size: 27px; font-weight: 700; }
-      .subtitle { font-size: 14px; fill: #5d6878; }
-      .node-title { font-size: 18px; font-weight: 700; }
-      .node-subtitle { font-size: 12px; fill: #4b5565; }
-      .body { font-size: 14px; }
-      .small { font-size: 12px; }
+      .title { font-size: 32px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #5d6878; }
+      .node-title { font-size: 21px; font-weight: 700; }
+      .node-subtitle { font-size: 15px; fill: #4b5565; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; }
       .connector { fill: none; stroke: #687384; stroke-width: 1.7; marker-end: url(#arrow); }
       .connector-both { fill: none; stroke: #687384; stroke-width: 1.7; marker-start: url(#arrow); marker-end: url(#arrow); }
       .connector-label { font-size: 12px; font-weight: 600; fill: #465163; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
@@ -25,39 +25,25 @@
 
   <rect width="1500" height="1040" fill="#ffffff"/>
   <rect width="1500" height="1040" fill="url(#grid)"/>
-  <text x="750" y="42" text-anchor="middle" class="title">Arquitetura atual do jogo</text>
-  <text x="750" y="66" text-anchor="middle" class="subtitle">Módulos, estruturas de dados e fluxo principal</text>
 
   <!-- Relações entre módulos: desenhadas antes dos cartões para permanecerem ao fundo. -->
   <path class="connector" d="M 535 185 H 455 V 410 H 400"/>
-  <text x="463" y="300" class="connector-label">usa / atualiza</text>
 
   <path class="connector" d="M 750 255 V 355"/>
-  <text x="765" y="316" class="connector-label">controla</text>
 
   <path class="connector" d="M 965 205 H 1038 V 410 H 1100"/>
-  <text x="1048" y="300" class="connector-label">atualiza / desenha</text>
 
   <path class="connector" d="M 535 230 H 470 V 800 H 400"/>
-  <text x="478" y="690" class="connector-label">carrega / desenha</text>
 
   <path class="connector" d="M 965 235 H 1015 V 700 H 750 V 755"/>
-  <text x="894" y="690" class="connector-label">cria ordens</text>
 
   <path class="connector" d="M 575 825 H 500 V 300 H 555 V 235 H 535"/>
-  <text x="508" y="525" class="connector-label" transform="rotate(-90 508 525)">dequeue retorna tipo e espera</text>
 
   <path class="connector" d="M 925 445 H 1095"/>
-  <text x="1010" y="432" text-anchor="middle" class="connector-label">spawnBullet</text>
 
-  <path class="connector" d="M 1125 615 V 690 H 950 V 635 H 925"/>
-  <text x="1018" y="680" text-anchor="middle" class="connector-label">colisão / dano</text>
+  <path class="connector" d="M 1125 615 V 690 H 950 V 590 H 925"/>
 
   <path class="connector" d="M 1190 615 V 720 H 415 V 550 H 400"/>
-  <text x="800" y="713" text-anchor="middle" class="connector-label">projéteis atingem o jogador</text>
-
-  <path class="connector" d="M 1100 850 H 405"/>
-  <text x="750" y="839" text-anchor="middle" class="connector-label">cJSON lê o JSON do mapa</text>
 
   <!-- main.c -->
   <g>
@@ -88,7 +74,7 @@
     <circle cx="608" cy="491" r="3" class="dot"/><text x="620" y="496" class="body">updateEnemy chama spawnBullet</text>
     <line x1="600" y1="519" x2="900" y2="519" stroke="#e9a2a7"/>
     <text x="750" y="545" text-anchor="middle" class="node-title" style="font-size:16px">Também implementa a fila SpawnQueue</text>
-    <text x="750" y="570" text-anchor="middle" class="small">inicializar · enqueue · dequeue</text>
+    <text x="750" y="570" text-anchor="middle" class="small">inicializar · enfileirar · dequeue</text>
     <text x="750" y="592" text-anchor="middle" class="small">SpawnReq guarda tipo do inimigo e tempo de espera</text>
   </g>
 
@@ -99,9 +85,9 @@
     <circle cx="1133" cy="425" r="3" class="dot"/><text x="1145" y="430" class="body">Cria, move e desenha projéteis</text>
     <circle cx="1133" cy="458" r="3" class="dot"/><text x="1145" y="463" class="body">Verifica colisões com jogador e inimigos</text>
     <line x1="1125" y1="486" x2="1425" y2="486" stroke="#9ad5aa"/>
-    <text x="1275" y="513" text-anchor="middle" class="node-title" style="font-size:16px">PilhaIndices</text>
+    <text x="1275" y="513" text-anchor="middle" class="node-title" style="font-size:16px">Pilha de índices</text>
     <text x="1275" y="538" text-anchor="middle" class="small">indices[MAX_BULLETS] · topo</text>
-    <text x="1275" y="562" text-anchor="middle" class="small">spawnBullet desempilha um índice livre</text>
+    <text x="1275" y="562" text-anchor="middle" class="small">A função spawnBullet desempilha um índice livre</text>
     <text x="1275" y="586" text-anchor="middle" class="small">expiração/colisão empilha o índice novamente</text>
   </g>
 
@@ -112,28 +98,15 @@
     <circle cx="83" cy="833" r="3" class="dot"/><text x="95" y="838" class="body">Carrega os dados do mapa do Tiled (.tmj)</text>
     <circle cx="83" cy="866" r="3" class="dot"/><text x="95" y="871" class="body">Desenha tiles visíveis conforme a câmera</text>
     <circle cx="83" cy="899" r="3" class="dot"/><text x="95" y="904" class="body">Libera os dados e a textura ao encerrar</text>
-    <text x="225" y="944" text-anchor="middle" class="small">dados: dungeon_1.tmj + tileset PNG</text>
   </g>
 
   <!-- Spawn queue data structure -->
   <g>
     <rect x="575" y="755" width="350" height="225" rx="8" fill="#f0e9ff" stroke="#8055d8" stroke-width="2"/>
     <text x="750" y="788" text-anchor="middle" class="node-title">Fila de spawn · FIFO</text>
-    <text x="750" y="812" text-anchor="middle" class="node-subtitle">instância em main.c · estrutura em enemy.h</text>
+    <text x="750" y="812" text-anchor="middle" class="node-subtitle">Implementada em enemy.c e utilizada em main.c</text>
     <circle cx="608" cy="851" r="3" class="dot"/><text x="620" y="856" class="body">main.c organiza os pedidos de spawn</text>
     <circle cx="608" cy="884" r="3" class="dot"/><text x="620" y="889" class="body">Cada pedido guarda tipo e intervalo</text>
-    <circle cx="608" cy="917" r="3" class="dot"/><text x="620" y="922" class="body">dequeue libera a próxima ordem no tempo certo</text>
-    <text x="750" y="956" text-anchor="middle" class="small">main chama spawnEnemy com o tipo retirado</text>
+    <circle cx="608" cy="917" r="3" class="dot"/><text x="620" y="922" class="body">Cada pedido guarda tipo e intervalo</text>
   </g>
-
-  <!-- JSON parser -->
-  <g>
-    <rect x="1100" y="785" width="350" height="175" rx="8" fill="#edf0f4" stroke="#7c8796" stroke-width="2"/>
-    <text x="1275" y="818" text-anchor="middle" class="node-title">cJSON.c / cJSON.h</text>
-    <text x="1275" y="849" text-anchor="middle" class="body">Biblioteca de análise de JSON</text>
-    <text x="1275" y="879" text-anchor="middle" class="body">map.c usa o parser para ler o .tmj</text>
-    <text x="1275" y="924" text-anchor="middle" class="small">Transforma o arquivo em dados usados pelos tiles</text>
-  </g>
-
-  <text x="750" y="1015" text-anchor="middle" class="subtitle">Setas indicam chamadas ou dados compartilhados entre os módulos.</text>
 </svg>
