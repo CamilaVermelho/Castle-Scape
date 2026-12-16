@@ -7,6 +7,7 @@ static Texture2D jumpingTexture;
 static Texture2D normalAttackTexture;
 static bool playerTexturesLoaded = false;
 static bool facingRight = true;
+static bool playerSpriteGrounded = false;
 static float animationTimer = 0.0f;
 static float jumpTimer = 0.0f;
 static float attackTimer = 0.0f;
@@ -28,7 +29,7 @@ void defStPlayer(Player* player, int width, int height) {
 	player->hitbox.y = player->position.y;
 	player->hitbox.width = width * 0.02;
 	player->hitbox.height = height * 0.05;
-	player->life = 10000;
+	player->life = 10;
 	player->damage = 100;
 	player->speed = 6.7;
 
@@ -102,6 +103,8 @@ static void loadPlayerTextures(void) {
 static void drawPlayerSprite(Player *player) {
 	if (IsKeyDown(KEY_A)) facingRight = false;
 	if (IsKeyDown(KEY_D)) facingRight = true;
+	if (player->tanochao) playerSpriteGrounded = true;
+	else if (player->vspeed != 0.0f) playerSpriteGrounded = false;
 
 	float frameTime = GetFrameTime();
 	Rectangle source = { 0 };
@@ -113,7 +116,7 @@ static void drawPlayerSprite(Player *player) {
 		attackTimer = 0.0f;
 	}
 
-	if (!player->tanochao) {
+	if (!playerSpriteGrounded) {
 		jumpTimer += frameTime;
 		frame = (int)(jumpTimer / 0.10f);
 		if (frame > 7) frame = 7;
@@ -137,17 +140,17 @@ static void drawPlayerSprite(Player *player) {
 		}
 	}
 
-	if (player->tanochao && !attackActive) {
+	if (playerSpriteGrounded && !attackActive) {
 		jumpTimer = 0.0f;
-		animationTimer += frameTime;
 
 		if (IsKeyDown(KEY_A) || IsKeyDown(KEY_D)) {
+			animationTimer += frameTime;
 			frame = (int)(animationTimer / 0.10f) % 8;
 			source = (Rectangle){ frame * PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
 		}
 		else {
-			frame = (int)(animationTimer / 0.35f) % 2;
-			source = (Rectangle){ frame * PLAYER_FRAME_SIZE, 0, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
+			animationTimer = 0.0f;
+			source = (Rectangle){ 0, 0, PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE };
 		}
 	}
 

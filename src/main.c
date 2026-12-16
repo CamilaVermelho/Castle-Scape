@@ -18,7 +18,8 @@
 typedef enum {
     PLAYING,
     PAUSED,
-    GAME_OVER
+    GAME_OVER,
+    WIN
 } gameState;
 
 SpawnQueue queue;
@@ -54,7 +55,6 @@ int main()
     loadMap(&mapa, "Mapa/dungeon_1.tmj", "Mapa/Tilesetv3.png", 17);
 
     defStPlayer(&player, WIDTH, HEIGHT);
-    //loadEnemy(enemyTexture);
 
 
     inicializar(&queue);
@@ -68,7 +68,7 @@ int main()
 
     camera.target = player.position;
     camera.offset = (Vector2){ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
-    camera.zoom = 1.1f;
+    camera.zoom = 1.1;
 
     while (!WindowShouldClose())
     {
@@ -82,6 +82,13 @@ int main()
             float frameTime = GetFrameTime();
 
             movePlayer(&player, &chao);
+
+            Rectangle gatilhoVitoria = { 16000, 0, 10, 880 };
+
+            if (CheckCollisionRecs(player.hitbox, gatilhoVitoria)) {
+                estadoAtual = WIN;
+                break;
+            }
 
             float halfViewWidth = camera.offset.x / camera.zoom;
             float mapWidth = (float)mapa.width * mapa.tileWidth;
@@ -141,6 +148,7 @@ int main()
             break;
         }
 
+        case WIN:
         case GAME_OVER:
         {
             if (CheckCollisionPointRec(GetMousePosition(), resetGame)) {
@@ -201,6 +209,7 @@ int main()
         }
 
         case GAME_OVER:
+        case WIN:
         {
             break;
         }
@@ -259,12 +268,30 @@ int main()
 
             break;
         }
+
+        case WIN:
+        {
+            DrawRectangle(0, 0, WIDTH, HEIGHT, Fade(DARKGREEN, 0.8f));
+
+            DrawText("YOU WIN", WIDTH / 2 - MeasureText("YOU WIN", 50) / 2,
+                200, 50, WHITE);
+
+            if (CheckCollisionPointRec(GetMousePosition(), resetGame)) {
+                DrawRectangleRec(resetGame, LIGHTGRAY);
+                DrawText("RESTART", WIDTH / 2 - MeasureText("RESTART", 20) / 2, resetGame.y + 15, 20, BLACK);
+            }
+            else {
+                DrawRectangleRec(resetGame, DARKGRAY);
+                DrawText("RESTART", WIDTH / 2 - MeasureText("RESTART", 20) / 2, resetGame.y + 15, 20, WHITE);
+            }
+
+            break;
+        }
         }
 
         EndDrawing();
     }
 
-    //unloadEnemy(enemyTexture, MAX_TEXTURE);
     unloadMap(&mapa);
 
     UnloadMusicStream(basicTheme);

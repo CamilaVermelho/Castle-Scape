@@ -19,4 +19,4 @@ void movePlayer(Player *player, Rectangle chao[]);
 void drawPlayer(Player *player);
 void killPlayer(Player *player);
 void updatePlayer(Player *player, Rectangle chao[]);
-/*void unloadPlayer(); player n tem textura ainda*/
+
