@@ -1,4 +1,4 @@
-﻿#include "raylib.h"
+#include "raylib.h"
 #include "raymath.h"
 #include "resource_dir.h"
 #include "player.h"
@@ -65,6 +65,7 @@ int main()
     Rectangle resetGame = { WIDTH / 2.0f - 100, 360, 200, 50 };
 
     int cooldown = 0;
+    int cooldownRespawn = 0;
 
     Camera2D camera = { 0 };
 
@@ -304,77 +305,93 @@ int main()
     return 0;
 }
 
-void enqueueEnemyOrders(SpawnQueue *queue)
+void enqueueEnemyOrders(SpawnQueue *queue, int *cooldownSpawn)
 {
 
-    enqueue(queue, ENEMY_SLIME, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
-    enqueue(queue, ENEMY_GHOST, 1.0f);
-    enqueue(queue, ENEMY_SLIME, 0.7f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_GHOST, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-    enqueue(queue, ENEMY_SLIME, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
-    enqueue(queue, ENEMY_GHOST, 1.0f);
-    enqueue(queue, ENEMY_SLIME, 0.7f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
+    enqueue(queue, ENEMY_GHOST, 1.5f);
+    enqueue(queue, ENEMY_SLIME, 1.5f);
+    enqueue(queue, ENEMY_SKELETON, 1.5f);
 
-
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_GHOST, 0.8f);
-    enqueue(queue, ENEMY_SKELETON, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-
-
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.9f);
-    enqueue(queue, ENEMY_SLIME, 0.7f);
-
-
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.8f);
-    enqueue(queue, ENEMY_GHOST, 0.7f);
-    enqueue(queue, ENEMY_SLIME, 0.6f);
-    enqueue(queue, ENEMY_SKELETON, 0.9f);
 }
 
 void dequeueEnemyOrders(SpawnQueue *queue, Enemy enemy[], int maxEnemy, Player *player, float frameTime, int width, int height)
